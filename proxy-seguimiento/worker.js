@@ -74,12 +74,15 @@ export default {
         return json({ ok: false, error: 'no_encontrado' }, 404, cors);
       }
 
-      const datos = esNumero666(resuelto.numero)
-        ? await consultarNumero(resuelto.numero)
-        : await consultarTrackingMore(resuelto.numero, env, {
-            email: resuelto.email,
-            pedido: resuelto.pedido,
-          });
+      const esUps = /^1Z[A-Z0-9]{16}$/.test(resuelto.numero);
+      const datos = esUps
+        ? await consultarTrackingMore(resuelto.numero, env, { courier: 'ups' })
+        : esNumero666(resuelto.numero)
+          ? await consultarNumero(resuelto.numero)
+          : await consultarTrackingMore(resuelto.numero, env, {
+              email: resuelto.email,
+              pedido: resuelto.pedido,
+            });
 
       const pedidoInfo = await completarPaquetesDelPedido(resuelto, datos, env);
       const { customerEmail, orderNumber, ...publico } = datos;
@@ -115,7 +118,7 @@ async function resolverSeguimiento(cuerpo, env) {
     if (!/^[A-Z0-9-]{8,40}$/.test(limpio)) {
       throw new ErrorCliente('numero_invalido', 400);
     }
-    return { numero: limpio };
+    return { numero: voltearUps(limpio) || limpio };
   }
 
   if (cuerpo.pedido && cuerpo.email) {
@@ -158,7 +161,7 @@ async function buscarPedidoEnShopify(pedido, email, env) {
 
   if (!pedidoEncontrado) return null;
 
-  const numeros = extraerNumerosRest(pedidoEncontrado);
+  const numeros = extraerNumerosRest(pedidoEncontrado).map((numero) => voltearUps(numero) || numero);
   if (!numeros.length) {
     throw new ErrorCliente('pedido_sin_despachar', 200);
   }
@@ -245,6 +248,14 @@ function invalidarTokenShopify() {
 
 function esNumero666(numero) {
   return /^\d{8,20}$/.test(String(numero || ''));
+}
+
+function voltearUps(numero) {
+  const limpio = String(numero || '').trim().toUpperCase();
+  if (/^1Z[A-Z0-9]{16}$/.test(limpio)) return limpio;
+  const vuelto = limpio.split('').reverse().join('');
+  if (/^1Z[A-Z0-9]{16}$/.test(vuelto)) return vuelto;
+  return '';
 }
 
 async function consultarNumero(numero) {
@@ -617,7 +628,7 @@ async function consultarTrackingMore(numero, env, extras = {}) {
     throw new ErrorCliente('api_no_configurada', 503);
   }
 
-  const courier = env.COURIER_CODE || 'sunyou';
+  const courier = extras.courier || env.COURIER_CODE || 'sunyou';
   const cuerpoCreate = {
     tracking_number: numero,
     courier_code: courier,
@@ -681,7 +692,7 @@ async function consultarTrackingMore(numero, env, extras = {}) {
     await actualizarEmailTracking(datos.id, extras.email, env).catch(() => {});
   }
 
-  const normalizado = normalizar(numero, datos);
+  const normalizado = normalizar(numero, datos, courier);
   if (normalizado.eventos.length) return normalizado;
 
   const respaldo = await eventosDesdeParcelPanel(numero, env).catch(() => null);
@@ -825,7 +836,7 @@ async function eventosDesdeParcelPanel(numero, env) {
   return { eventos, estado };
 }
 
-function normalizar(numero, datos) {
+function normalizar(numero, datos, courier) {
   const movimientos = [
     ...(datos?.origin_info?.trackinfo || []),
     ...(datos?.destination_info?.trackinfo || []),
@@ -855,6 +866,7 @@ function normalizar(numero, datos) {
     orderNumber: datos?.order_number || datos?.orderNumber || null,
     customerEmail: datos?.customer_email || datos?.customerEmail || null,
     eventos,
+    origen: courier === 'ups' ? 'ups' : undefined,
   };
 }
 
@@ -1034,7 +1046,7 @@ async function completarPaquetesDelPedido(resuelto, datosTM, env) {
 function nombrePedidoVisible(nombre) {
   const n = String(nombre || '').trim();
   if (!n) return null;
-  if (/^[A-Z]{2}\d/i.test(n) || /^SYCL/i.test(n)) return null;
+  if (/^1Z[A-Z0-9]{16}$/i.test(n) || /^[A-Z]{2}\d/i.test(n) || /^SYCL/i.test(n)) return null;
   return n;
 }
 
@@ -1096,7 +1108,7 @@ async function buscarPedidoPorNombre(nombre, env, numeroBuscado) {
   );
   if (!pedidoEncontrado) return null;
 
-  const numeros = extraerNumerosRest(pedidoEncontrado);
+  const numeros = extraerNumerosRest(pedidoEncontrado).map((numero) => voltearUps(numero) || numero);
   const actual = String(numeroBuscado || '').trim().toUpperCase();
   if (actual && !numeros.includes(actual)) return null;
 

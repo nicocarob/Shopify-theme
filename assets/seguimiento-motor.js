@@ -404,7 +404,7 @@
           } else {
             info = (enAduana ? estados.transitEnChile666 : estados.transitAterrizo666) || info;
           }
-        } else if (estados.transitEnChile) {
+        } else if (datos.origen !== 'ups' && estados.transitEnChile) {
           info = estados.transitEnChile;
         }
       }

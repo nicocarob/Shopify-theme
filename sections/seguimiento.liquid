@@ -1490,6 +1490,10 @@
         elAyuda.innerHTML = '<p>Los envios suelen demorar entre 12 y 24 dias corridos.</p>';
         return;
       }
+      if (origen === 'ups') {
+        elAyuda.innerHTML = '<p>El recorrido lo informa UPS.</p>';
+        return;
+      }
       elAyuda.innerHTML = ayudaOriginal;
     }
 

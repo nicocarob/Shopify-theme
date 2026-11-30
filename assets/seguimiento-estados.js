@@ -349,6 +349,13 @@ window.SEGUIMIENTO_CONFIG = {
     { busca: 'acceptance, sent to', es: 'Tu pedido fue enviado', nivel: 2 },
     { busca: 'departed sunyou facility', es: 'El paquete está en tránsito', nivel: 3 },
 
+    // UPS. Va antes de las reglas genericas.
+    {
+      busca: 'shipper created a label',
+      es: 'Etiqueta creada. UPS todavia no tiene el paquete.',
+      nivel: 1,
+    },
+
     // 666post. Van antes de las reglas genericas ("customs", "handed over").
     { busca: 'estimated flight departure', es: 'Documentación de salida aprobada', nivel: 3 },
     { busca: 'departed from airport of origin', es: 'Salio del aeropuerto de origen', nivel: 3 },
