@@ -47,6 +47,7 @@
     function lugarVisibleUps(lugar) {
       var limpio = limpiarUbicacion(lugar);
       if (!limpio) return '';
+      if (/\bsantiago\b/i.test(limpio)) return 'Santiago';
       if (esDeChile(limpio, '')) return '';
       if (/\b(nunoa|ñuñoa)\b/i.test(limpio)) return '';
       if (/\bcl\b/i.test(limpio)) return '';
