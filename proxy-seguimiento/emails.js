@@ -23,9 +23,10 @@ export const REGLAS_EMAIL = [
     titulo: 'Aduanas de Chile seleccionó tu pedido para revisión',
     cuerpo: [
       'Aduanas está verificando la documentación y el pago de impuestos de tu envío, los cuales ya fueron pagados por nuestra tienda.',
-      'Este procedimiento es realizado directamente por Aduanas de Chile y los plazos de liberación pueden variar entre 1 y 5 semanas aproximadamente, dependiendo de sus procesos de fiscalización. Lamentablemente, estos tiempos son ajenos a nuestra gestión y no podemos acelerar directamente la revisión.',
-      '¡No te preocupes! Tu pedido no está perdido. Estamos atentos a su seguimiento y, una vez que Aduanas autorice su liberación, continuará normalmente hacia tu domicilio.',
+      'Este procedimiento de fiscalización es realizado directamente por Aduanas de Chile y sus tiempos de procesamiento dependen exclusivamente de dicha entidad, por lo que son ajenos a nuestra gestión y no nos es posible intervenir para acelerarlos.',
+      '¡No te preocupes! Tu pedido no está perdido. Estamos atentos a su seguimiento y, una vez que Aduanas autorice su liberación, continuará normalmente su tránsito hacia tu domicilio.',
       'Tu compra está completamente respaldada por nuestra tienda y nuestro compromiso es que recibas tus productos.',
+      'Puedes revisar más detalles en nuestras políticas de envío: https://www.lacabala.cl/pages/politica-de-envios',
     ],
   },
   {
@@ -113,7 +114,13 @@ export function armarHtml(plantilla, { numero, linkSeguimiento, whatsappUrl }) {
   const link = linkSeguimiento || LINK_SEGUIMIENTO;
   const wa = whatsappUrl || WHATSAPP;
   const parrafos = plantilla.cuerpo
-    .map((p) => `<p style="margin:0 0 14px;font-size:16px;line-height:1.5;color:#222;">${escapar(p)}</p>`)
+    .map((p) => {
+      const seguro = escapar(p).replace(
+        /https?:\/\/[^\s<]+/g,
+        (url) => `<a href="${url}" style="color:#111;">${url}</a>`
+      );
+      return `<p style="margin:0 0 14px;font-size:16px;line-height:1.5;color:#222;">${seguro}</p>`;
+    })
     .join('');
 
   const avisoAduana = plantilla.prioridad

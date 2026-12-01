@@ -723,6 +723,11 @@
     color: rgba(255, 207, 128, 0.92) !important;
   }
 
+  .sg-{{ sid }} .sg-item-nota a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
   /* ---------- Ayuda ---------- */
   .sg-{{ sid }} .sg-ayuda {
     margin-top: 22px;
@@ -1570,7 +1575,7 @@
         .map(function (evento) {
           var meta = [formatearFecha(evento.fecha), evento.lugar].filter(Boolean).join(' · ');
           var nota = evento.nota
-            ? '<span class="sg-item-nota">' + escapar(evento.nota) + '</span>'
+            ? '<span class="sg-item-nota">' + notaHtml(evento.nota) + '</span>'
             : '';
 
           return (
@@ -1603,6 +1608,12 @@
       var div = document.createElement('div');
       div.textContent = valor == null ? '' : String(valor);
       return div.innerHTML;
+    }
+
+    function notaHtml(valor) {
+      return escapar(valor).replace(/https?:\/\/[^\s<]+/g, function (url) {
+        return '<a href="' + url + '" target="_blank" rel="noopener">' + url + '</a>';
+      });
     }
 
     function formatearFecha(valor) {
