@@ -86,12 +86,17 @@ export default {
 
       const pedidoInfo = await completarPaquetesDelPedido(resuelto, datos, env);
       const { customerEmail, orderNumber, ...publico } = datos;
+      const numeroPublico = esUps ? numeroVisibleUps(datos.numero || resuelto.numero) : publico.numero;
+      const paquetesFuente = (pedidoInfo?.paquetes || resuelto.paquetes || []).map((numero) =>
+        voltearUps(numero) ? numeroVisibleUps(numero) : numero
+      );
       return json(
         {
           ok: true,
           ...publico,
+          numero: numeroPublico,
           pedido: nombrePedidoVisible(pedidoInfo?.pedido || resuelto.pedido || orderNumber),
-          paquetes: armarPaquetes(pedidoInfo?.paquetes || resuelto.paquetes, resuelto.numero),
+          paquetes: armarPaquetes(paquetesFuente, numeroPublico),
         },
         200,
         cors
@@ -256,6 +261,12 @@ function voltearUps(numero) {
   const vuelto = limpio.split('').reverse().join('');
   if (/^1Z[A-Z0-9]{16}$/.test(vuelto)) return vuelto;
   return '';
+}
+
+function numeroVisibleUps(numero) {
+  const real = voltearUps(numero);
+  if (!real) return String(numero || '').trim().toUpperCase();
+  return real.split('').reverse().join('');
 }
 
 async function consultarNumero(numero) {

@@ -1356,6 +1356,10 @@
       elTitulo.textContent = vista.info.titulo;
       elBajada.textContent = vista.info.bajada || '';
       elNumero.textContent = vista.numero;
+      if (datos.origen === 'ups') {
+        var campoNumero = raiz.querySelector('[name="numero"]');
+        if (campoNumero) campoNumero.value = vista.numero;
+      }
 
       actualizarUrlConNums(vista.numero);
       pintarPaquetes(datos);

@@ -44,6 +44,15 @@
       return REGEX_OCULTAS && REGEX_OCULTAS.test(lugar) ? '' : lugar;
     }
 
+    function lugarVisibleUps(lugar) {
+      var limpio = limpiarUbicacion(lugar);
+      if (!limpio) return '';
+      if (esDeChile(limpio, '')) return '';
+      if (/\b(nunoa|ñuñoa)\b/i.test(limpio)) return '';
+      if (/\bcl\b/i.test(limpio)) return '';
+      return limpio;
+    }
+
     /*
       Busca la primera regla que calce. El orden de la lista importa:
       lo mas especifico va primero.
@@ -151,7 +160,7 @@
         };
       }
       if (t.indexOf('import scan') !== -1) {
-        return { es: 'Ingresó al país', nota: '', nivel: 3, traducido: true };
+        return { es: 'En camino hacia nosotros', nota: '', nivel: 3, traducido: true };
       }
       if (t.indexOf('export scan') !== -1) {
         return { es: 'Salida internacional registrada', nota: '', nivel: 3, traducido: true };
@@ -410,7 +419,7 @@
           nivel: nivel,
           traducido: regla.traducido,
           fecha: evento.fecha,
-          lugar: limpiarUbicacion(evento.lugar),
+          lugar: datos.origen === 'ups' ? lugarVisibleUps(evento.lugar) : limpiarUbicacion(evento.lugar),
           original: evento.texto,
         };
       });
