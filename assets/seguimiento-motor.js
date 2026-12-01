@@ -349,6 +349,7 @@
     function procesar(datos) {
       var estados = CFG.estados || {};
       var estado = datos.estado || 'notfound';
+      if (estado === 'expired') estado = 'transit';
       var entregado = estado === 'delivered';
 
       var eventos = (datos.eventos || []).map(function (evento) {

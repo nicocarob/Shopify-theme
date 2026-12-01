@@ -294,11 +294,6 @@ window.SEGUIMIENTO_CONFIG = {
       bajada: 'Hubo un imprevisto con tu paquete. Escribenos y lo revisamos.',
       color: 'rojo',
     },
-    expired: {
-      titulo: 'Sin novedades hace tiempo',
-      bajada: 'Este envio lleva mucho sin actualizarse. Contactanos y lo averiguamos.',
-      color: 'amarillo',
-    },
     notfound: {
       titulo: 'Todavia sin informacion',
       bajada:
