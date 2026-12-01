@@ -129,8 +129,39 @@
       return origen === '666post' || origen === 'guest';
     }
 
+    function traducirUps(texto) {
+      var t = String(texto || '').toLowerCase();
+      if (t.indexOf('shipper created a label') !== -1) {
+        return { es: 'Tu pedido fue registrado', nota: '', nivel: 1, traducido: true };
+      }
+      if (t.indexOf('out for delivery') !== -1) {
+        return {
+          es: 'En camino hacia nuestro centro de despacho de La Cábala, para ser despachado hacia tu dirección.',
+          nota: '',
+          nivel: 4,
+          traducido: true,
+        };
+      }
+      if (t.indexOf('delivered') !== -1) {
+        return {
+          es: 'Llegó a nuestro centro de despacho de La Cábala, para ser despachado hacia tu dirección.',
+          nota: '',
+          nivel: 4,
+          traducido: true,
+        };
+      }
+      return { es: 'En camino hacia nosotros', nota: '', nivel: 3, traducido: true };
+    }
+
     function etapasVisibles(alcanzado, eventos, origen) {
       var etapas = CFG.etapas || [];
+      if (origen === 'ups') {
+        if (alcanzado < 4) return etapas;
+        return etapas.map(function (etapa) {
+          if (etapa.nivel !== 4) return etapa;
+          return { nivel: etapa.nivel, nombre: 'Llegando' };
+        });
+      }
       if (!esPedidoNumerico(origen) || alcanzado < 4 || salioAReparto(eventos)) return etapas;
       return etapas.map(function (etapa) {
         if (etapa.nivel !== 4) return etapa;
@@ -350,15 +381,16 @@
       var estados = CFG.estados || {};
       var estado = datos.estado || 'notfound';
       if (estado === 'expired') estado = 'transit';
+      if (datos.origen === 'ups' && (estado === 'delivered' || estado === 'pickup')) estado = 'transit';
       var entregado = estado === 'delivered';
 
       var eventos = (datos.eventos || []).map(function (evento) {
-        var regla = traducir(evento.texto, evento.lugar);
+        var regla = datos.origen === 'ups' ? traducirUps(evento.texto) : traducir(evento.texto, evento.lugar);
         var nivel = regla.nivel;
 
         // Si el movimiento nombra un lugar de Chile, el pedido ya
         // esta en el pais aunque el texto del courier no lo diga.
-        if (nivel < 4 && esDeChile(evento.lugar, evento.texto)) nivel = 4;
+        if (datos.origen !== 'ups' && nivel < 4 && esDeChile(evento.lugar, evento.texto)) nivel = 4;
 
         return {
           es: regla.es,
@@ -366,7 +398,7 @@
           nivel: nivel,
           traducido: regla.traducido,
           fecha: evento.fecha,
-          lugar: limpiarUbicacion(evento.lugar),
+          lugar: datos.origen === 'ups' ? '' : limpiarUbicacion(evento.lugar),
           original: evento.texto,
         };
       });
@@ -407,6 +439,37 @@
           }
         } else if (datos.origen !== 'ups' && estados.transitEnChile) {
           info = estados.transitEnChile;
+        }
+      }
+
+      if (datos.origen === 'ups') {
+        var llegoAlCentro = eventos.some(function (evento) {
+          var original = String(evento.original || '').toLowerCase();
+          return original.indexOf('delivered') !== -1 && original.indexOf('out for delivery') === -1;
+        });
+        var vaAlCentro = eventos.some(function (evento) {
+          return String(evento.original || '').toLowerCase().indexOf('out for delivery') !== -1;
+        });
+        if (llegoAlCentro) {
+          info = {
+            titulo: 'Llegó a nuestro centro de despacho',
+            bajada:
+              'Llegó a nuestro centro de despacho de La Cábala, para ser despachado hacia tu dirección.',
+            color: 'azul',
+          };
+        } else if (vaAlCentro) {
+          info = {
+            titulo: 'Tu pedido ya esta llegando',
+            bajada:
+              'En camino hacia nuestro centro de despacho de La Cábala, para ser despachado hacia tu dirección.',
+            color: 'azul',
+          };
+        } else if (alcanzado >= 2) {
+          info = {
+            titulo: 'En camino hacia nosotros',
+            bajada: 'Tu pedido va en camino hacia nosotros.',
+            color: 'azul',
+          };
         }
       }
 

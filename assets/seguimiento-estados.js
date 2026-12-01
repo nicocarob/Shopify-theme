@@ -347,7 +347,7 @@ window.SEGUIMIENTO_CONFIG = {
     // UPS. Va antes de las reglas genericas.
     {
       busca: 'shipper created a label',
-      es: 'Etiqueta creada. UPS todavia no tiene el paquete.',
+      es: 'Tu pedido fue registrado. Todavia no sale hacia nosotros.',
       nivel: 1,
     },
 
