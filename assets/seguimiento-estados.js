@@ -62,6 +62,7 @@ window.SEGUIMIENTO_CONFIG = {
     'yiwu',
     'hong kong',
     'hongkong',
+    'chek lap kok',
     'china',
     'cn',
     'hk',
