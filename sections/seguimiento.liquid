@@ -1365,7 +1365,7 @@
       pintarPaquetes(datos);
       pintarDias(vista.dias);
       pintarEstimado(vista.estimado);
-      pintarAyuda(datos.origen);
+      pintarAyuda(datos.origen, vista);
       pintarCorreos(vista.entregaLocal || vista.numeroCorreos);
       pintarBarra(vista.alcanzado, vista.etapas);
       pintarLista(vista.eventos);
@@ -1493,15 +1493,21 @@
       elDias.hidden = !texto;
     }
 
-    function pintarAyuda(origen) {
+    function pintarAyuda(origen, vista) {
       if (!elAyuda) return;
       if (origen === '666post' || origen === 'guest') {
         elAyuda.innerHTML = '<p>Los envios suelen demorar entre 12 y 24 dias corridos.</p>';
         return;
       }
       if (origen === 'ups') {
-        elAyuda.innerHTML =
-          '<p>Lo recibimos en nuestro centro de despacho y desde ahí lo enviamos a tu dirección.</p>';
+        var eventos = (vista && vista.eventos) || [];
+        var enCentro = eventos.some(function (evento) {
+          var original = String(evento.original || '').toLowerCase();
+          return original.indexOf('delivered') !== -1 || original.indexOf('out for delivery') !== -1;
+        });
+        elAyuda.innerHTML = enCentro
+          ? '<p>Lo recibimos en nuestro centro de despacho y desde ahí lo enviamos a tu dirección.</p>'
+          : '<p>Tu pedido va en camino hacia nuestro centro de despacho. Cuando llegue, lo enviamos a tu dirección.</p>';
         return;
       }
       elAyuda.innerHTML = ayudaOriginal;

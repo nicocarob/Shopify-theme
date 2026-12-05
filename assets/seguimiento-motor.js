@@ -139,7 +139,7 @@
       return origen === '666post' || origen === 'guest';
     }
 
-    function traducirUps(texto) {
+    function traducirUps(texto, lugar) {
       var t = String(texto || '').toLowerCase();
       if (t.indexOf('shipper created a label') !== -1) {
         return { es: 'Tu pedido fue registrado', nota: '', nivel: 1, traducido: true };
@@ -160,6 +160,17 @@
           traducido: true,
         };
       }
+      if (t.indexOf('updating plans') !== -1) {
+        return {
+          es: 'Estamos actualizando la planificación de tu entrega.',
+          nota: '',
+          nivel: 3,
+          traducido: true,
+        };
+      }
+      if (t.indexOf('forwarded to') !== -1) {
+        return { es: 'En camino hacia nosotros', nota: '', nivel: 3, traducido: true };
+      }
       if (t.indexOf('import scan') !== -1) {
         return { es: 'En camino hacia nosotros', nota: '', nivel: 3, traducido: true };
       }
@@ -167,7 +178,14 @@
         return { es: 'Salida internacional registrada', nota: '', nivel: 3, traducido: true };
       }
       if (t.indexOf('arrived at facility') !== -1) {
-        return { es: 'Llegó a un centro de distribución', nota: '', nivel: 3, traducido: true };
+        return {
+          es: lugarVisibleUps(lugar)
+            ? 'Llegó a un centro de distribución'
+            : 'En camino hacia nosotros',
+          nota: '',
+          nivel: 3,
+          traducido: true,
+        };
       }
       if (t.indexOf('departed from facility') !== -1) {
         return { es: 'En camino hacia nosotros', nota: '', nivel: 3, traducido: true };
@@ -407,7 +425,7 @@
       var entregado = estado === 'delivered';
 
       var eventos = (datos.eventos || []).map(function (evento) {
-        var regla = datos.origen === 'ups' ? traducirUps(evento.texto) : traducir(evento.texto, evento.lugar);
+        var regla = datos.origen === 'ups' ? traducirUps(evento.texto, evento.lugar) : traducir(evento.texto, evento.lugar);
         var nivel = regla.nivel;
 
         // Si el movimiento nombra un lugar de Chile, el pedido ya
