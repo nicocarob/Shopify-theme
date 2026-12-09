@@ -459,7 +459,11 @@
       if (estado === 'transit' && alcanzado >= 4) {
         if (esPedidoNumerico(datos.origen)) {
           var enAduana = eventos.some(function (evento) {
-            return String(evento.original || '').toLowerCase().indexOf('customs clearance') !== -1;
+            var original = String(evento.original || '').toLowerCase();
+            return (
+              original.indexOf('customs clearance') !== -1 ||
+              original.indexOf('customs inspection') !== -1
+            );
           });
           var aduanaLiberada = eventos.some(function (evento) {
             var original = String(evento.original || '').toLowerCase();

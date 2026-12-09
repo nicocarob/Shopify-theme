@@ -423,6 +423,17 @@ window.SEGUIMIENTO_CONFIG = {
         'Puedes revisar más detalles en nuestras políticas de envío: https://www.lacabala.cl/pages/politica-de-envios',
       nivel: 4,
     },
+    {
+      busca: 'customs inspection',
+      es: 'Aduanas de Chile seleccionó tu pedido para revisión',
+      nota:
+        'Aduanas está verificando la documentación y el pago de impuestos de tu envío, los cuales ya fueron pagados por nuestra tienda.\n\n' +
+        'Este procedimiento de fiscalización es realizado directamente por Aduanas de Chile y sus tiempos de procesamiento dependen exclusivamente de dicha entidad, por lo que son ajenos a nuestra gestión y no nos es posible intervenir para acelerarlos.\n\n' +
+        '¡No te preocupes! Tu pedido no está perdido. Estamos atentos a su seguimiento y, una vez que Aduanas autorice su liberación, continuará normalmente su tránsito hacia tu domicilio.\n\n' +
+        'Tu compra está completamente respaldada por nuestra tienda y nuestro compromiso es que recibas tus productos.\n\n' +
+        'Puedes revisar más detalles en nuestras políticas de envío: https://www.lacabala.cl/pages/politica-de-envios',
+      nivel: 4,
+    },
     { busca: 'customs clearance was completed', es: 'Aduana liberada', nivel: 4 },
     { busca: 'customs clearance completed', es: 'Aduana liberada', nivel: 4 },
     { busca: 'released from customs', es: 'Liberado por aduana', nivel: 4 },
