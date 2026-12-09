@@ -276,7 +276,7 @@
     }
 
     /*
-      666post: 12 a 24 dias desde que llego al centro en China.
+      666post: 12 a 29 dias desde que llego al centro en China.
       Si el rango ya paso, se mantiene la fecha. No se cambia por
       el aviso de "ya se cumplio".
     */

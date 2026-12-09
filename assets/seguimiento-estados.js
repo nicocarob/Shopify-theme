@@ -150,7 +150,7 @@ window.SEGUIMIENTO_CONFIG = {
     ENTREGA ESTIMADA
     ------------------------------------------------------------
     Por defecto se calcula desde "Acceptance, Sent To Chile"
-    sumando minDias / maxDias (9 a 16 dias corridos).
+    sumando minDias / maxDias (9 a 21 dias corridos).
 
     Cuando SUNYOU marca que aduana ya libero el paquete
     ("Customs Clearance Successed" → "Aduana liberada"), el
@@ -166,11 +166,11 @@ window.SEGUIMIENTO_CONFIG = {
   */
   entregaEstimada: {
     minDias: 9,
-    maxDias: 16,
+    maxDias: 21,
     titulo: 'Entrega estimada',
     formato: 'entre {desde} y {hasta}',
     atrasado:
-      'El estimado de 9 a 16 dias ya se cumplio. Si todavia no te llega, escribenos y lo revisamos.',
+      'El estimado de 9 a 21 dias ya se cumplio. Si todavia no te llega, escribenos y lo revisamos.',
 
     // Si el pedido esta en "Customs Clearance Inspection", no se
     // muestra el estimado vencido de 9 a 16 dias. Aduana puede
@@ -191,12 +191,12 @@ window.SEGUIMIENTO_CONFIG = {
   },
 
   /*
-    Numeros 666post (sin letras). La ventana es 12 a 24 dias desde
+    Numeros 666post (sin letras). La ventana es 12 a 29 dias desde
     el mismo punto de partida, y siempre se muestra la fecha.
   */
   entregaEstimada666: {
     minDias: 12,
-    maxDias: 24,
+    maxDias: 29,
     formato: 'entre {desde} y {hasta}',
   },
 

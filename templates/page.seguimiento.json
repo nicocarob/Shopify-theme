@@ -7,7 +7,7 @@
         "bajada": "Ingresa tu numero de seguimiento o busca con tu numero de pedido y tu email.",
         "tab_numero": "Numero de seguimiento",
         "tab_pedido": "Numero de pedido",
-        "texto_ayuda": "<p>Los envios suelen demorar entre 9 y 16 dias corridos. Si tu pedido lleva mas de 15 dias, <a href=\"https://wa.me/message/Z5XXALWPDL4GI1\" target=\"_blank\">escribenos</a> y lo revisamos.</p>",
+        "texto_ayuda": "<p>Los envios suelen demorar entre 9 y 21 dias corridos. Si tu pedido lleva mas de 20 dias, <a href=\"https://wa.me/message/Z5XXALWPDL4GI1\" target=\"_blank\">escribenos</a> y lo revisamos.</p>",
         "coleccion_recomendados": "mas-vendidos",
         "accent_color": "#00E676",
         "card_color": "#101010",
