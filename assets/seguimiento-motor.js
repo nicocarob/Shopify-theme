@@ -83,7 +83,10 @@
 
     function aFecha(valor) {
       if (!valor) return null;
-      var fecha = new Date(String(valor).replace(' ', 'T'));
+      var texto = String(valor).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(texto)) texto += 'T12:00:00';
+      else texto = texto.replace(' ', 'T');
+      var fecha = new Date(texto);
       return isNaN(fecha.getTime()) ? null : fecha;
     }
 
