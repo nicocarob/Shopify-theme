@@ -461,11 +461,16 @@
     color: #fff !important;
   }
 
-  .sg-{{ sid }} .sg-correos-exp {
+  .sg-{{ sid }} .sg-correos-exp,
+  .sg-{{ sid }} .sg-correos-nota {
     margin: 11px 0 0 0;
     font-size: 13px;
     line-height: 1.5;
     color: rgba(255, 255, 255, 0.62) !important;
+  }
+
+  .sg-{{ sid }} .sg-correos-nota[hidden] {
+    display: none;
   }
 
   .sg-{{ sid }} .sg-correos-link {
@@ -992,6 +997,7 @@
         <button class="sg-copiar" type="button" data-correos-copiar>Copiar</button>
       </div>
       <p class="sg-correos-exp" data-correos-exp></p>
+      <p class="sg-correos-nota" data-correos-nota hidden></p>
       <a class="sg-correos-link" data-correos-link target="_blank" rel="noopener"></a>
     </div>
 
@@ -1160,6 +1166,7 @@
     var elCorreosTitulo = raiz.querySelector('[data-correos-titulo]');
     var elCorreosNum = raiz.querySelector('[data-correos-num]');
     var elCorreosExp = raiz.querySelector('[data-correos-exp]');
+    var elCorreosNota = raiz.querySelector('[data-correos-nota]');
     var elCorreosLink = raiz.querySelector('[data-correos-link]');
     var elCorreosCopiar = raiz.querySelector('[data-correos-copiar]');
     var elPaquetes = raiz.querySelector('[data-paquetes]');
@@ -1539,6 +1546,7 @@
       var numero = entrega && typeof entrega === 'object' ? entrega.numero : entrega;
       if (!numero) {
         elCorreos.hidden = true;
+        if (elCorreosNota) elCorreosNota.hidden = true;
         return;
       }
 
@@ -1548,6 +1556,13 @@
       elCorreosTitulo.textContent = (entrega && entrega.titulo) || cfg.titulo || 'Numero para Correos de Chile';
       elCorreosNum.textContent = numero;
       elCorreosExp.textContent = (entrega && entrega.explicacion) || cfg.explicacion || '';
+      if (elCorreosNota) {
+        var esBlue = entrega && entrega.courier === 'blue';
+        elCorreosNota.textContent = esBlue
+          ? 'Nota: Puede haber desfases en la actualización del código mientras se procesa el traspaso local. No te preocupes si aún no muestra movimientos en su página.'
+          : '';
+        elCorreosNota.hidden = !esBlue;
+      }
 
       if (enlace) {
         elCorreosLink.setAttribute('href', enlace);
