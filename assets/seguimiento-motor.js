@@ -239,7 +239,8 @@
       con la ventana corta (3-4 dias). Si no, se usa la de viaje
       internacional (9-16 dias desde Acceptance).
     */
-    function calcularEstimado(eventos, entregado, origen) {
+    function calcularEstimado(eventos, entregado, origen, entregaDesde) {
+      if (origen === 'ups') return estimadoUps(entregaDesde);
       if (esPedidoNumerico(origen)) return estimado666(eventos, entregado);
 
       var cfg = CFG.entregaEstimada;
@@ -270,6 +271,24 @@
 
       var texto = String(cfg.formato || '')
         .replace('{desde}', conDiaSemana(desde))
+        .replace('{hasta}', sinDiaSemana(hasta));
+
+      return { texto: texto, atrasado: false };
+    }
+
+    /*
+      UPS no tiene el movimiento de salida de los otros couriers.
+      La fecha que informa el seguimiento es el limite inferior
+      y el superior queda 10 dias despues.
+    */
+    function estimadoUps(entregaDesde) {
+      var fecha = aFecha(entregaDesde);
+      if (!fecha) return null;
+
+      var hasta = sumarDias(fecha, 10);
+      var formato = (CFG.entregaEstimada && CFG.entregaEstimada.formato) || 'entre {desde} y {hasta}';
+      var texto = String(formato)
+        .replace('{desde}', conDiaSemana(fecha))
         .replace('{hasta}', sinDiaSemana(hasta));
 
       return { texto: texto, atrasado: false };
@@ -528,7 +547,7 @@
         alcanzado: alcanzado,
         etapas: etapasVisibles(alcanzado, eventos, datos.origen),
         dias: calcularDias(eventos, entregado, salida),
-        estimado: calcularEstimado(eventos, entregado, datos.origen),
+        estimado: calcularEstimado(eventos, entregado, datos.origen, datos.entregaDesde),
         entregaLocal: datos.entregaLocal && datos.entregaLocal.numero ? datos.entregaLocal : null,
         numeroCorreos: buscarNumeroCorreos(eventos),
         sinTraducir: eventos.filter(function (evento) {

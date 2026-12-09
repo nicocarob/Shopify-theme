@@ -878,7 +878,24 @@ function normalizar(numero, datos, courier) {
     customerEmail: datos?.customer_email || datos?.customerEmail || null,
     eventos,
     origen: courier === 'ups' ? 'ups' : undefined,
+    entregaDesde: courier === 'ups' ? fechaEntregaUps(datos, eventos) : undefined,
   };
+}
+
+function fechaEntregaUps(datos, eventos) {
+  const programada = String(datos?.scheduled_delivery_date || '').trim();
+  if (programada && !Number.isNaN(new Date(programada.replace(' ', 'T')).getTime())) return programada;
+
+  let antigua = '';
+  let marca = Infinity;
+  for (const evento of eventos) {
+    const texto = String(evento?.fecha || '').trim();
+    const tiempo = new Date(texto.replace(' ', 'T')).getTime();
+    if (!texto || Number.isNaN(tiempo) || tiempo >= marca) continue;
+    marca = tiempo;
+    antigua = texto;
+  }
+  return antigua;
 }
 
 /* ------------------------------------------------------------
