@@ -33,6 +33,16 @@
     {{ content_for_header }}
 
     {{ 'baul-theme.css' | asset_url | stylesheet_tag }}
+    <style>
+      .Avada-Faqs_Button,
+      .Avada-Faqs_Popup,
+      .Avada-FaqsWelcomePopup,
+      #Avada-FAQ_WidgetTrigger {
+        display: none !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+    </style>
   </head>
 
   <body class="baul-home">
@@ -57,5 +67,6 @@
     <script src="{{ 'baul-search.js' | asset_url }}" defer></script>
     <script src="{{ 'baul-elige-liga.js' | asset_url }}" defer></script>
     {% render 'baul-ruleta' %}
+    {% render 'baul-ayuda' %}
   </body>
 </html>

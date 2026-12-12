@@ -47,6 +47,16 @@
     </script>
     <meta name="google-site-verification" content="Vx74ZdGh82SocxYMlb3ZNWm5AFrEkMoppM5NI9r2oBo" />
     {{ content_for_header }}
+    <style>
+      .Avada-Faqs_Button,
+      .Avada-Faqs_Popup,
+      .Avada-FaqsWelcomePopup,
+      #Avada-FAQ_WidgetTrigger {
+        display: none !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+    </style>
   </head>
 
   <body class="page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
@@ -139,6 +149,7 @@
     </footer>
 
     {% render 'baul-cyberday-popup' %}
+    {% render 'baul-ayuda' %}
 
     {% render 'search-modal' %}
 
