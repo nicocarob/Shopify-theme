@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Despachos La Cábala</title>
+  <style>
+    :root {
+      --ink: #1c1915;
+      --muted: #5c564c;
+      --line: #e4dfd4;
+      --paper: #f6f3ec;
+      --card: #fffcf7;
+      --green: #1e4d3a;
+      --green-soft: #e7f2ea;
+      --yellow: #fff2cc;
+      --red: #9c0006;
+      --red-soft: #ffc7ce;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    header, main { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+    header { padding: 28px 0 8px; }
+    h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.03em; }
+    h2 { font-size: 16px; margin: 0 0 12px; }
+    p { line-height: 1.45; }
+    .lede { color: var(--muted); margin: 0; max-width: 68ch; }
+    .status { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 20px; }
+    .pill {
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+    .pill.ok { background: var(--green-soft); border-color: #b7d7c3; }
+    .pill.warn { background: var(--yellow); }
+    .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 18px 18px;
+      margin-bottom: 16px;
+    }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    input[type="number"], input[type="email"], input[type="text"], input[type="file"] {
+      width: 100%;
+      font: inherit;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: white;
+    }
+    .cortes, .par { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .check { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: 14px; color: var(--ink); }
+    .check input { width: auto; }
+    input[type="date"] {
+      width: 100%;
+      font: inherit;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: white;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button, .linkish {
+      font: inherit;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 16px;
+      background: #171717;
+      color: white;
+      cursor: pointer;
+    }
+    button.secondary, a.secondary {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .msg { min-height: 1.2em; color: var(--red); font-size: 14px; }
+    pre.reporte {
+      white-space: pre-wrap;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      margin: 0;
+      background: #fffdf8;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .nota {
+      background: var(--yellow);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .tabla { overflow: auto; border: 1px solid var(--line); border-radius: 12px; }
+    table { border-collapse: collapse; min-width: 1500px; width: 100%; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 6px; vertical-align: top; text-align: left; }
+    th { position: sticky; top: 0; background: #111; color: white; font-weight: 600; }
+    tr.dudosa { background: #fff8e8; }
+    tr.verde { background: var(--green-soft); }
+    td input { min-width: 110px; }
+    td input.ancho { min-width: 220px; }
+    .avisos { color: var(--muted); font-size: 12px; max-width: 240px; }
+    details { color: var(--muted); font-size: 14px; }
+    .claves { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .clave { background: var(--yellow); border-radius: 8px; padding: 4px 8px; font-size: 13px; }
+    ul.limpia { padding-left: 18px; }
+    @media (max-width: 860px) {
+      .grid, .cortes, .par { grid-template-columns: 1fr; }
+      header, main { width: min(100% - 20px, 1180px); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Despachos La Cábala</h1>
+    <p class="lede">Arma el Excel para despachar. Trae los pedidos desde Shopify o, si la API no está a mano, desde el CSV que exportas en el admin. No modifica la tienda.</p>
+    <div class="status" id="estado"></div>
+  </header>
+  <main>
+    <section class="card">
+      <h2>Pedidos ya entregados</h2>
+      <p class="lede">Se saltan los números iguales o menores a este corte. Chile y México o EE.UU. van aparte. Guárdalo antes de traer un lote.</p>
+      <div class="cortes">
+        <div>
+          <label for="corte-cl">Último pedido chileno entregado</label>
+          <input id="corte-cl" type="number" min="0" step="1" value="0">
+        </div>
+        <div>
+          <label for="corte-ext">Último pedido de México o EE.UU. entregado</label>
+          <input id="corte-ext" type="number" min="0" step="1" value="0">
+        </div>
+      </div>
+      <div class="actions">
+        <button id="guardar-corte" class="secondary" type="button">Guardar corte</button>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Desde Shopify</h2>
+        <p class="lede">Si dejas las fechas vacías, tomo los últimos 14 días. Las fechas son de Chile.</p>
+        <div class="par">
+          <div><label for="desde">Desde</label><input id="desde" type="date"></div>
+          <div><label for="hasta">Hasta</label><input id="hasta" type="date"></div>
+        </div>
+        <div class="par" style="margin-top:10px">
+          <div><label for="numero-desde">Número de pedido desde</label><input id="numero-desde" type="number" min="0" step="1"></div>
+          <div><label for="numero-hasta">Número hasta</label><input id="numero-hasta" type="number" min="0" step="1" placeholder="opcional"></div>
+        </div>
+        <label class="check"><input id="saltar-shopify" type="checkbox" checked> Saltar los ya entregados</label>
+        <div class="actions">
+          <button id="shopify" type="button">Traer pedidos</button>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Desde CSV</h2>
+        <p class="lede">Exportación de Pedidos en el admin. Puedes subir el archivo chileno y el de México juntos.</p>
+        <label for="archivos">Archivos</label>
+        <input id="archivos" type="file" accept=".csv,text/csv" multiple>
+        <label class="check"><input id="saltar-csv" type="checkbox" checked> Saltar los ya entregados</label>
+        <div class="actions">
+          <button id="cargar" type="button">Armar desde CSV</button>
+          <button id="ejemplo" class="secondary" type="button">Probar con el ejemplo</button>
+        </div>
+      </section>
+    </div>
+    <p class="msg" id="mensaje"></p>
+
+    <section class="card">
+      <h2>Estampado</h2>
+      <p class="lede">La tienda usa Easify. <code>_tpo_add_by</code> se ignora. Una clave con “nombre” va a NOMBRE ESTAMPADO, una con “número” a NUMERO ESTAMPADO, y el resto a OPCIONES EXTRA. El sufijo de precio, como [ +$1,490 ], se quita. Confirma las claves con pedidos reales antes de despachar.</p>
+      <div class="actions">
+        <button id="ver-estampados" class="secondary" type="button">Ver últimos 20 pedidos</button>
+      </div>
+      <div id="estampados"></div>
+    </section>
+
+    <section class="card" id="resultado" hidden>
+      <h2>Revisión</h2>
+      <div class="nota" id="nota"></div>
+      <pre class="reporte" id="reporte"></pre>
+      <div class="actions">
+        <button id="descargar" type="button">Descargar despachos_la_cabala.xlsx</button>
+        <button id="guardar-filas" class="secondary" type="button">Guardar ediciones</button>
+        <button id="limpiar" class="secondary" type="button">Vaciar lote</button>
+        <label style="display:flex;align-items:center;gap:8px;margin:0;">
+          <input id="solo-dudosas" type="checkbox" checked> Solo filas para revisar
+        </label>
+      </div>
+      <div class="tabla" style="margin-top:12px">
+        <table>
+          <thead id="cabeza"></thead>
+          <tbody id="cuerpo"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Cómo conectar Shopify</summary>
+        <p>En el Dev Dashboard, Start from Dev Dashboard. Suelta una versión con <strong>read_orders</strong> y <strong>read_products</strong>. App URL <code>https://shopify.dev/apps/default-app-home</code>, redirection URLs vacías, e instálala en la tienda. El token se pide con client credentials y dura 24 horas. No se guarda en el código.</p>
+        <p>Variables, en <code>despachos/.env</code>:</p>
+        <pre class="reporte">SHOPIFY_STORE_DOMAIN=0aap7q-qc.myshopify.com
+SHOPIFY_CLIENT_ID=
+SHOPIFY_CLIENT_SECRET=</pre>
+        <p>Para partir: <code>cd despachos && .venv/bin/python -m app</code> y abre <code>http://127.0.0.1:8765</code>. Sin credenciales, usa el CSV de ejemplo.</p>
+      </details>
+    </section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const COLUMNAS = ["NOMBRE","CORREO","TELEFONO","RUT","CODIGO POSTAL","DIRECCION","REGION","COMUNA","CIUDAD","PRODUCTO","TALLA","CANTIDAD","IMAGEN","NOMBRE ESTAMPADO","NUMERO ESTAMPADO","OPCIONES EXTRA"];
+    let lote = null;
+
+    function texto(nodo, valor) {
+      nodo.textContent = valor || "";
+    }
+
+    async function leer(ruta, opciones) {
+      const respuesta = await fetch(ruta, opciones);
+      const tipo = respuesta.headers.get("content-type") || "";
+      const datos = tipo.includes("json") ? await respuesta.json() : {};
+      if (!respuesta.ok) {
+        const detalle = datos.detail || datos.error || "No se pudo completar.";
+        throw new Error(typeof detalle === "string" ? detalle : "No se pudo completar.");
+      }
+      return datos;
+    }
+
+    function pintarEstado(estado) {
+      const caja = $("estado");
+      caja.replaceChildren();
+      const shop = document.createElement("span");
+      shop.className = "pill " + (estado.shopify ? "ok" : "warn");
+      shop.textContent = estado.shopify ? "Shopify conectado" : "Sin credenciales: usa el CSV";
+      const disco = document.createElement("span");
+      disco.className = "pill " + (estado.en_disco ? "ok" : "warn");
+      disco.textContent = estado.en_disco ? "Corte guardado en disco" : "Corte en memoria";
+      caja.append(shop, disco);
+      $("corte-cl").value = estado.cortes.CL;
+      $("corte-ext").value = Math.max(estado.cortes.MX || 0, estado.cortes.US || 0);
+      const sugerido = Number(estado.cortes.CL) > 0 ? String(Number(estado.cortes.CL) + 1) : "";
+      if (!$("numero-desde").dataset.tocado) $("numero-desde").value = sugerido;
+      if (estado.aviso) texto($("mensaje"), estado.aviso);
+    }
+
+    function filaVisible(fila) {
+      if (!$("solo-dudosas").checked) return true;
+      return (fila.avisos || []).length > 0;
+    }
+
+    function pintarLote(datos) {
+      lote = datos;
+      $("resultado").hidden = !datos.filas.length && !datos.reporte;
+      texto($("nota"), datos.nota || "");
+      texto($("reporte"), datos.reporte || "");
+      if (datos.aviso) texto($("mensaje"), datos.aviso);
+      const cabeza = $("cabeza");
+      const cuerpo = $("cuerpo");
+      cabeza.replaceChildren();
+      cuerpo.replaceChildren();
+      const tr = document.createElement("tr");
+      ["Pedido", "Avisos", ...COLUMNAS].forEach((titulo) => {
+        const th = document.createElement("th");
+        th.textContent = titulo;
+        tr.append(th);
+      });
+      cabeza.append(tr);
+      datos.filas.filter(filaVisible).forEach((fila) => {
+        const row = document.createElement("tr");
+        if (fila.pais === "MX" || fila.pais === "US") row.classList.add("verde");
+        else if ((fila.avisos || []).length) row.classList.add("dudosa");
+        const pedido = document.createElement("td");
+        pedido.textContent = fila.pedido;
+        row.append(pedido);
+        const avisos = document.createElement("td");
+        avisos.className = "avisos";
+        avisos.textContent = (fila.avisos || []).map((aviso) => aviso.texto).join(" ");
+        row.append(avisos);
+        COLUMNAS.forEach((columna) => {
+          const td = document.createElement("td");
+          const input = document.createElement("input");
+          input.type = "text";
+          input.value = fila.valores[columna] ?? "";
+          input.dataset.id = fila.id;
+          input.dataset.col = columna;
+          if (["DIRECCION", "PRODUCTO", "OPCIONES EXTRA", "IMAGEN", "REGION"].includes(columna)) {
+            input.classList.add("ancho");
+          }
+          if (columna === "REGION" && fila.region_corregida) input.style.background = "#ffc7ce";
+          td.append(input);
+          row.append(td);
+        });
+        cuerpo.append(row);
+      });
+    }
+
+    function cambios() {
+      const porId = {};
+      document.querySelectorAll("#cuerpo input").forEach((input) => {
+        porId[input.dataset.id] = porId[input.dataset.id] || { id: input.dataset.id, valores: {} };
+        porId[input.dataset.id].valores[input.dataset.col] = input.value;
+      });
+      return Object.values(porId);
+    }
+
+    async function subir() {
+      const archivos = $("archivos").files;
+      if (!archivos.length || archivos.length > 2) {
+        texto($("mensaje"), "Elige uno o dos CSV.");
+        return;
+      }
+      const cuerpo = new FormData();
+      Array.from(archivos).forEach((archivo) => cuerpo.append("archivos", archivo));
+      cuerpo.append("modo", "reemplazar");
+      cuerpo.append("saltar", $("saltar-csv").checked ? "1" : "0");
+      texto($("mensaje"), "");
+      pintarLote(await leer("/api/csv", { method: "POST", body: cuerpo }));
+    }
+
+    $("cargar").onclick = () => subir().catch((error) => texto($("mensaje"), error.message));
+    $("ejemplo").onclick = () => leer("/api/ejemplo", { method: "POST" }).then(pintarLote).catch((error) => texto($("mensaje"), error.message));
+    $("numero-desde").addEventListener("input", () => { $("numero-desde").dataset.tocado = "1"; });
+    $("shopify").onclick = () => leer("/api/shopify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        desde: $("desde").value,
+        hasta: $("hasta").value,
+        numero_desde: $("numero-desde").value,
+        numero_hasta: $("numero-hasta").value,
+        saltar: $("saltar-shopify").checked
+      })
+    }).then(pintarLote).catch((error) => texto($("mensaje"), error.message));
+    $("guardar-corte").onclick = async () => {
+      try {
+        const extranjero = $("corte-ext").value;
+        const estado = await leer("/api/cortes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            cortes: { CL: $("corte-cl").value, MX: extranjero, US: extranjero }
+          })
+        });
+        delete $("numero-desde").dataset.tocado;
+        pintarEstado(estado);
+        texto($("mensaje"), estado.aviso || "Corte guardado.");
+      } catch (error) {
+        texto($("mensaje"), error.message);
+      }
+    };
+    $("guardar-filas").onclick = () => leer("/api/filas", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ filas: cambios() })
+    }).then(pintarLote).catch((error) => texto($("mensaje"), error.message));
+    $("descargar").onclick = () => { window.location = "/api/excel"; };
+    $("limpiar").onclick = () => leer("/api/lote/limpiar", { method: "POST" }).then(pintarLote);
+    $("solo-dudosas").onchange = () => { if (lote) pintarLote(lote); };
+    $("ver-estampados").onclick = async () => {
+      const caja = $("estampados");
+      caja.replaceChildren();
+      try {
+        const datos = await leer("/api/estampados");
+        const claves = document.createElement("div");
+        claves.className = "claves";
+        datos.claves.forEach((item) => {
+          const span = document.createElement("span");
+          span.className = "clave";
+          span.textContent = `${item.clave} (${item.veces})`;
+          claves.append(span);
+        });
+        caja.append(claves);
+        datos.pedidos.forEach((pedido) => {
+          const titulo = document.createElement("h3");
+          titulo.textContent = pedido.pedido;
+          caja.append(titulo);
+          const lista = document.createElement("ul");
+          lista.className = "limpia";
+          pedido.lineas.forEach((linea) => {
+            const item = document.createElement("li");
+            const atributos = linea.atributos.map((atributo) => `${atributo.clave}=${atributo.valor}`).join(" · ") || "sin propiedades";
+            item.textContent = `${linea.producto} — ${linea.imagen || "sin imagen"} — ${atributos}`;
+            lista.append(item);
+          });
+          caja.append(lista);
+        });
+      } catch (error) {
+        texto($("mensaje"), error.message);
+      }
+    };
+
+    leer("/api/estado").then(pintarEstado).catch((error) => texto($("mensaje"), error.message));
+    leer("/api/lote").then(pintarLote).catch(() => {});
+  </script>
+</body>
+</html>
