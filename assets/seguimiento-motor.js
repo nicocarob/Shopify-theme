@@ -142,6 +142,28 @@
       return origen === '666post' || origen === 'guest';
     }
 
+    /*
+      En los numeros, "in customs clearance" es el tramite de
+      internacion. La inspeccion y la liberacion siguen con su
+      propio texto. SUNYOU no pasa por aca.
+    */
+    function esInternacionNumerica(texto) {
+      var t = String(texto || '').toLowerCase();
+      if (t.indexOf('inspection') !== -1) return false;
+      if (
+        t.indexOf('customs clearance success') !== -1 ||
+        t.indexOf('cleared customs') !== -1 ||
+        t.indexOf('customs clearance completed') !== -1
+      ) {
+        return false;
+      }
+      return (
+        t.indexOf('customs clearance in process') !== -1 ||
+        t.indexOf('customs clearance in progress') !== -1 ||
+        t.indexOf('in customs clearance') !== -1
+      );
+    }
+
     function traducirUps(texto, lugar) {
       var t = String(texto || '').toLowerCase();
       if (t.indexOf('shipper created a label') !== -1) {
@@ -457,13 +479,18 @@
       var eventos = (datos.eventos || []).map(function (evento) {
         var regla = datos.origen === 'ups' ? traducirUps(evento.texto, evento.lugar) : traducir(evento.texto, evento.lugar);
         var nivel = regla.nivel;
+        var textoEs = regla.es;
+        if (esPedidoNumerico(datos.origen) && esInternacionNumerica(evento.texto)) {
+          textoEs = 'En proceso de internación';
+          if (nivel < 4) nivel = 4;
+        }
 
         // Si el movimiento nombra un lugar de Chile, el pedido ya
         // esta en el pais aunque el texto del courier no lo diga.
         if (datos.origen !== 'ups' && nivel < 4 && esDeChile(evento.lugar, evento.texto)) nivel = 4;
 
         return {
-          es: regla.es,
+          es: textoEs,
           nota: regla.nota || evento.nota || '',
           nivel: nivel,
           traducido: regla.traducido,

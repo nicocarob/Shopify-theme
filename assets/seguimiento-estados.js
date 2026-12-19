@@ -411,6 +411,8 @@ window.SEGUIMIENTO_CONFIG = {
     // "Successed" y "In Process" son las palabras exactas que usa
     // SUNYOU. No son las mismas que "completed" ni "in progress".
     { busca: 'customs clearance success', es: 'Aduana liberada', nivel: 4 },
+    // SUNYOU se queda con este texto. En los numeros el motor
+    // muestra "En proceso de internación".
     { busca: 'customs clearance in process', es: 'En proceso de aduana', nivel: 4 },
     {
       busca: 'customs clearance inspection',
