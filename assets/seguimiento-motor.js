@@ -278,7 +278,7 @@
         if (esperaAduana) return { texto: esperaAduana, atrasado: true };
       }
 
-      if (origen === 'ups') return estimadoUps(entregaDesde);
+      if (origen === 'ups') return estimadoUps(entregaDesde, eventos);
       if (esPedidoNumerico(origen)) return estimado666(eventos, entregado);
 
       var cfg = CFG.entregaEstimada;
@@ -310,21 +310,76 @@
     }
 
     /*
-      UPS no tiene el movimiento de salida de los otros couriers.
-      La fecha que informa el seguimiento es el limite inferior
-      y el superior queda 10 dias despues.
+      Si el seguimiento informa fecha, esa fecha es el limite
+      inferior y el superior queda 10 dias despues.
+      Si no informa fecha, se cuenta desde que el courier recibio
+      el paquete con el plazo de los envios que ya llegaron.
     */
-    function estimadoUps(entregaDesde) {
+    function estimadoUps(entregaDesde, eventos) {
       var fecha = aFecha(entregaDesde);
-      if (!fecha) return null;
-
-      var hasta = sumarDias(fecha, 10);
       var formato = (CFG.entregaEstimada && CFG.entregaEstimada.formato) || 'entre {desde} y {hasta}';
-      var texto = String(formato)
-        .replace('{desde}', conDiaSemana(fecha))
-        .replace('{hasta}', sinDiaSemana(hasta));
 
-      return { texto: texto, atrasado: false };
+      if (fecha) {
+        var hastaInformada = sumarDias(fecha, 10);
+        return {
+          texto: String(formato)
+            .replace('{desde}', conDiaSemana(fecha))
+            .replace('{hasta}', sinDiaSemana(hastaInformada)),
+          atrasado: false,
+        };
+      }
+
+      if (llegoAlCentroUps(eventos)) return null;
+
+      var cfg = CFG.entregaEstimadaUpsSinFecha;
+      if (!cfg) return null;
+
+      var salida = fechaRecepcionUps(eventos);
+      if (!salida) return null;
+
+      var min = Number(cfg.minDias);
+      var max = Number(cfg.maxDias);
+      if (!isFinite(min) || !isFinite(max)) return null;
+
+      var desde = sumarDias(salida, min);
+      var hasta = sumarDias(salida, max);
+      var formatoSinFecha = cfg.formato || formato;
+      return {
+        texto: String(formatoSinFecha)
+          .replace('{desde}', conDiaSemana(desde))
+          .replace('{hasta}', sinDiaSemana(hasta)),
+        atrasado: false,
+      };
+    }
+
+    function llegoAlCentroUps(eventos) {
+      for (var i = 0; i < (eventos || []).length; i++) {
+        var original = String(eventos[i].original || '').toLowerCase();
+        if (original.indexOf('delivered') !== -1 && original.indexOf('out for delivery') === -1) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function fechaRecepcionUps(eventos) {
+      var elegida = null;
+      for (var i = 0; i < (eventos || []).length; i++) {
+        var original = String(eventos[i].original || '').toLowerCase();
+        if (original.indexOf('label') !== -1 || original.indexOf('has not received') !== -1) continue;
+        if (
+          original.indexOf('we have your package') === -1 &&
+          original.indexOf('export scan') === -1 &&
+          original.indexOf('arrived at facility') === -1 &&
+          original.indexOf('pickup') === -1
+        ) {
+          continue;
+        }
+        var fecha = aFecha(eventos[i].fecha);
+        if (!fecha) continue;
+        if (!elegida || fecha < elegida) elegida = fecha;
+      }
+      return elegida;
     }
 
     /*

@@ -201,6 +201,17 @@ window.SEGUIMIENTO_CONFIG = {
   },
 
   /*
+    Si el courier no informa fecha, se usa el plazo de los envios
+    que ya llegaron al centro: 7 a 13 dias desde que recibio el
+    paquete, mas 3 dias de margen en el maximo.
+  */
+  entregaEstimadaUpsSinFecha: {
+    minDias: 7,
+    maxDias: 16,
+    formato: 'entre {desde} y {hasta}',
+  },
+
+  /*
     ------------------------------------------------------------
     NUMERO DE CORREOS DE CHILE
     ------------------------------------------------------------
