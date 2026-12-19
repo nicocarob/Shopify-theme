@@ -143,11 +143,11 @@
     }
 
     /*
-      En los numeros, "in customs clearance" es el tramite de
-      internacion. La inspeccion y la liberacion siguen con su
-      propio texto. SUNYOU no pasa por aca.
+      En los numeros, si el ultimo movimiento es el ingreso a
+      aduana, se muestra el mismo aviso que cuando Aduanas
+      selecciona el pedido. SUNYOU no pasa por aca.
     */
-    function esInternacionNumerica(texto) {
+    function esAduanaEnProceso(texto) {
       var t = String(texto || '').toLowerCase();
       if (t.indexOf('inspection') !== -1) return false;
       if (
@@ -162,6 +162,14 @@
         t.indexOf('customs clearance in progress') !== -1 ||
         t.indexOf('in customs clearance') !== -1
       );
+    }
+
+    function reglaInspeccionAduana() {
+      var reglas = CFG.eventos || [];
+      for (var i = 0; i < reglas.length; i++) {
+        if (reglas[i].busca === 'customs inspection') return reglas[i];
+      }
+      return null;
     }
 
     function traducirUps(texto, lugar) {
@@ -266,7 +274,7 @@
     */
     function calcularEstimado(eventos, entregado, origen, entregaDesde) {
       if (!entregado) {
-        var esperaAduana = textoEsperaRevisionAduana(eventos);
+        var esperaAduana = textoEsperaRevisionAduana(eventos, origen);
         if (esperaAduana) return { texto: esperaAduana, atrasado: true };
       }
 
@@ -350,7 +358,7 @@
         1. Si existe "Customs Clearance Success..." → desde ahi, 3-4 dias
         2. Si no, desde Acceptance → 9-16 dias
     */
-    function textoEsperaRevisionAduana(eventos) {
+    function textoEsperaRevisionAduana(eventos, origen) {
       var cfg = (CFG.entregaEstimada || {}).enRevisionAduana;
       if (!cfg || !cfg.desde) return '';
 
@@ -369,6 +377,9 @@
           hayLiberacion = true;
         }
         if (original.indexOf(desde) !== -1 || original.indexOf('customs inspection') !== -1) {
+          hayInspeccion = true;
+        }
+        if (esPedidoNumerico(origen) && esAduanaEnProceso(original)) {
           hayInspeccion = true;
         }
       }
@@ -479,18 +490,13 @@
       var eventos = (datos.eventos || []).map(function (evento) {
         var regla = datos.origen === 'ups' ? traducirUps(evento.texto, evento.lugar) : traducir(evento.texto, evento.lugar);
         var nivel = regla.nivel;
-        var textoEs = regla.es;
-        if (esPedidoNumerico(datos.origen) && esInternacionNumerica(evento.texto)) {
-          textoEs = 'En proceso de internación';
-          if (nivel < 4) nivel = 4;
-        }
 
         // Si el movimiento nombra un lugar de Chile, el pedido ya
         // esta en el pais aunque el texto del courier no lo diga.
         if (datos.origen !== 'ups' && nivel < 4 && esDeChile(evento.lugar, evento.texto)) nivel = 4;
 
         return {
-          es: textoEs,
+          es: regla.es,
           nota: regla.nota || evento.nota || '',
           nivel: nivel,
           traducido: regla.traducido,
@@ -499,6 +505,20 @@
           original: evento.texto,
         };
       });
+
+      if (
+        esPedidoNumerico(datos.origen) &&
+        eventos.length &&
+        esAduanaEnProceso(eventos[0].original)
+      ) {
+        var inspeccion = reglaInspeccionAduana();
+        if (inspeccion) {
+          eventos[0].es = inspeccion.es;
+          eventos[0].nota = inspeccion.nota || '';
+          eventos[0].nivel = inspeccion.nivel || 4;
+          eventos[0].traducido = true;
+        }
+      }
 
       var alcanzado = eventos.reduce(function (maximo, evento) {
         return Math.max(maximo, evento.nivel);
