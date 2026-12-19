@@ -243,16 +243,16 @@
       internacional (9-16 dias desde Acceptance).
     */
     function calcularEstimado(eventos, entregado, origen, entregaDesde) {
+      if (!entregado) {
+        var esperaAduana = textoEsperaRevisionAduana(eventos);
+        if (esperaAduana) return { texto: esperaAduana, atrasado: true };
+      }
+
       if (origen === 'ups') return estimadoUps(entregaDesde);
       if (esPedidoNumerico(origen)) return estimado666(eventos, entregado);
 
       var cfg = CFG.entregaEstimada;
       if (!cfg || entregado) return null;
-
-      var esperaAduana = textoEsperaRevisionAduana(eventos);
-      if (esperaAduana) {
-        return { texto: esperaAduana, atrasado: true };
-      }
 
       var pivote = fechaPivoteEstimado(eventos);
       if (!pivote || !pivote.fecha) return null;
@@ -339,8 +339,16 @@
 
       for (var i = 0; i < eventos.length; i++) {
         var original = String(eventos[i].original || '').toLowerCase();
-        if (original.indexOf(hasta) !== -1) hayLiberacion = true;
-        if (original.indexOf(desde) !== -1) hayInspeccion = true;
+        if (
+          original.indexOf(hasta) !== -1 ||
+          original.indexOf('cleared customs') !== -1 ||
+          original.indexOf('customs clearance completed') !== -1
+        ) {
+          hayLiberacion = true;
+        }
+        if (original.indexOf(desde) !== -1 || original.indexOf('customs inspection') !== -1) {
+          hayInspeccion = true;
+        }
       }
 
       if (hayInspeccion && !hayLiberacion) return cfg.texto || '';

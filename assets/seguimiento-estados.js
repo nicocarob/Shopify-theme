@@ -172,9 +172,9 @@ window.SEGUIMIENTO_CONFIG = {
     atrasado:
       'El estimado de 9 a 21 dias ya se cumplio. Si todavia no te llega, escribenos y lo revisamos.',
 
-    // Si el pedido esta en "Customs Clearance Inspection", no se
-    // muestra el estimado vencido de 9 a 16 dias. Aduana puede
-    // tardar semanas y esa espera no es un retraso del envio.
+    // Si el pedido esta en inspeccion de aduana, no se muestra la
+    // fecha estimada. Aduana puede tardar semanas y esa espera no
+    // es un retraso del envio. Aplica a todos los codigos.
     enRevisionAduana: {
       desde: 'customs clearance inspection',
       hasta: 'customs clearance success',
