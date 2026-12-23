@@ -305,19 +305,23 @@ def test_patch_lleva_nombre_y_foto():
     assert numero == "23"
     assert "$" not in extras
     texto = texto_patch(extras)
-    assert texto.startswith("PREMIER LEAGUE\nhttps://cdn.shopify.com/")
+    assert texto.startswith("https://cdn.shopify.com/")
     assert "prmleague" in texto
+    assert "PREMIER" not in texto
     mundial = texto_patch("Parches: Mundial 2026 (2 parches oficiales)")
-    assert mundial.startswith("MUNDIAL 2026 (2 PARCHES OFICIALES)\nhttps://")
+    assert mundial.startswith("https://")
     assert "real_madrid_500x" in mundial
+    assert "MUNDIAL" not in mundial
     campeon = texto_patch("Parches: Libertadores (Equipo Campeón)")
     otro = texto_patch("Parches: Libertadores (Equipo No Campeón)")
     assert "lalinakjsd" in campeon
     assert "ChatGPT_Image" in otro
     assert campeon != otro
     assert texto_patch("") == "-"
-    assert texto_patch("Parches: Liga") == "LIGA"
-    assert "SCALA" not in texto_patch("Parches: Premier League; scaladiscount: 1").upper()
+    assert texto_patch("Parches: Liga") == "-"
+    scala = texto_patch("Parches: Premier League; scaladiscount: 1")
+    assert scala.startswith("https://")
+    assert "SCALA" not in scala.upper()
     assert texto_patch("scaladiscount: 0") == "-"
     vacio, _, extras_scala = columnas_estampado(
         [("_Parches", "La Liga ($4,990)"), ("_scaladiscount", "1")]
@@ -360,7 +364,7 @@ def test_excel_la_cabala():
     assert estampada and mexico
     assert hoja.cell(estampada, 2).value == "KIT SPAIN SEASON 26/27 KIDS"
     assert hoja.cell(estampada, 4).value == "7"
-    assert hoja.cell(estampada, 5).value == "LIGA"
+    assert hoja.cell(estampada, 5).value == "-"
     assert not hoja.cell(estampada, 7).value
     assert hoja.cell(estampada, 10).number_format == "@"
     assert hoja.cell(estampada, 10).value == "56987654321"

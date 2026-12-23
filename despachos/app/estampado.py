@@ -114,15 +114,10 @@ def texto_patch(extras: str) -> str:
         for url in urls:
             visible = visible.replace(url, " ")
         visible = re.sub(r"\s+", " ", visible).strip(" -")
-        lineas: list[str] = []
-        if visible:
-            lineas.append(visible.upper())
         if urls:
-            lineas.extend(urls)
-        else:
-            foto = foto_parche(visible)
-            if foto:
-                lineas.append(foto)
-        if lineas:
-            bloques.append("\n".join(lineas))
+            bloques.extend(urls)
+            continue
+        foto = foto_parche(visible)
+        if foto:
+            bloques.append(foto)
     return "\n".join(bloques) if bloques else "-"

@@ -883,14 +883,27 @@ function normalizar(numero, datos, courier) {
 }
 
 function fechaEntregaUps(datos) {
-  const programada = String(datos?.scheduled_delivery_date || '').trim();
-  if (!programada || Number.isNaN(new Date(programada.replace(' ', 'T')).getTime())) return '';
-  return programada;
+  return fechaDiaUps(datos?.scheduled_delivery_date);
+}
+
+function fechaDiaUps(valor) {
+  const texto = String(valor || '').trim();
+  if (!texto) return '';
+  let partes = texto.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (partes) return `${partes[1]}-${partes[2]}-${partes[3]}`;
+  partes = texto.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if (partes) return `${partes[1]}-${partes[2]}-${partes[3]}`;
+  partes = texto.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (partes) {
+    return `${partes[3]}-${partes[1].padStart(2, '0')}-${partes[2].padStart(2, '0')}`;
+  }
+  return '';
 }
 
 /* ------------------------------------------------------------
    Webhook TrackingMore -> email al cliente
    ------------------------------------------------------------ */
+
 
 async function manejarWebhook(cuerpo, url, env, cors) {
   const tokenEsperado = env.WEBHOOK_TOKEN || '';
